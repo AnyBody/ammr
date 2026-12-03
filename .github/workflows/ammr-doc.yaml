@@ -20,18 +20,25 @@ jobs:
     if: github.repository == 'anybody/ammr' || github.event_name != 'push'
   
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         
-      - uses: prefix-dev/setup-pixi@v0.7.0
+      - uses: prefix-dev/setup-pixi@v0.11.3
         with:
+          pixi-version: v0.85.0          
           environments: docs
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
           activate-environment: docs
   
-      - name: Link check
-        run: |
-          cd Docs
-          sphinx-build -M linkcheck . _build -W --keep-going -a -q 
+      - uses: nick-fields/retry@v4
+        name: Link check
+        with:
+          timeout_minutes: 5
+          retry_wait_seconds: 30
+          max_attempts: 2
+          retry_on: error
+          command: |
+            cd Docs
+            sphinx-build -M linkcheck . _build -W --keep-going -a -q 
                             
       - name: Build Documentation
         run: |
@@ -39,7 +46,7 @@ jobs:
           rm -rf _build
           sphinx-build -M html . _build -W --keep-going -a -t draft
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: beta-version
           path: Docs/_build/html
@@ -50,7 +57,7 @@ jobs:
     if: (github.repository == 'anybody/ammr' || github.event_name != 'push') && github.ref == 'refs/heads/master'
   
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: 
           fetch-depth: 0
           
@@ -59,8 +66,9 @@ jobs:
         run: |
           git checkout $(git describe --tags `git rev-list --tags=ammr* --max-count=1`);
       
-      - uses: prefix-dev/setup-pixi@v0.7.0
+      - uses: prefix-dev/setup-pixi@v0.11.3
         with:
+            pixi-version: v0.85.0          
             environments: docs
             cache-write: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
             activate-environment: docs
@@ -70,7 +78,7 @@ jobs:
           cd Docs
           sphinx-build -M html . _build -a
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: tagged-version
           path: Docs/_build/html
@@ -80,15 +88,15 @@ jobs:
     needs: [build-latest, build-tagged]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: tagged-version
           path: public
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: beta-version
           path: public/beta
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: 
           path: public
 
@@ -108,5 +116,5 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
           

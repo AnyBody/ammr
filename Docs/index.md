@@ -17,7 +17,7 @@ sd_hide_title: true
 
 ```{image} ./_static/ammr_bodyparts2.png
 :width: 180px
-:class: sd-m-auto sd-animate-grow50-rot20
+:class: sd-m-auto sd-animate-grow50-rot20 no-image-click
 ```
 :::
 
@@ -34,6 +34,7 @@ The AnyBody Managed Model Repository
 :class: sd-px-4 sd-fs-5
 
 {material-outlined}`timeline;1.5em` New in AMMR {{AMMR_VERSION}}
+```
 :::
 ::::
 
@@ -52,18 +53,20 @@ Community effort
 : Models are combined effort of many research groups over two decades
 
 
-The AnyBody Model Repository (AMMR), is an unique open library of
-musculoskeletal models and examples ready to be used with the [AnyBody Modeling
-System][anybody modeling system]. The AnyBody Managed Model Repository consists of two parts:
+The AnyBody Model Repository (AMMR), is an unique open library of 
+musculoskeletal models and examples ready to be used with the 
+[AnyBody Modeling System][anybody modeling system]. The AnyBody Managed 
+Model Repository consists of three parts:
 
 
 ```{admonition} **First time user?**
 :class: hint dropdown margin
 
-If you are a new user check the [AnyBody Tutorials](https://anyscript.org/tutorials/) and the getting started video on AnyBody.
+If you are a new user check the [AnyBody Tutorials](https://anyscript.org/tutorials/) and 
+the getting started video on AnyBody.
 
-The following {doc}`Getting Started section </getting_started>` on the AMMR provides insight into how AMMR is structured, how to
-install it and how to use it.
+The [Getting Started tutorial](https://anyscript.org/tutorials/A_Getting_started/index.html) 
+guides you through setting up the AMMR, understanding its structure, and learning how to use it.
 ```
 
 <span class="material-symbols-outlined">
@@ -110,22 +113,16 @@ maintained by AnyBody Technology who ensure that various body part models can be
 used together as a full body, scalable musculoskeletal model.
 
 
-[testlink](#MoCap.Markers.CreateMarkerDriverClass.CreateMarkerDriver.sRelOpt)
-
-
 
 [anybody modeling system]: https://www.anybodytech.com/software/anybodymodelingsystem/
 
 
 
 ```{toctree}
-:caption: Examples and applications
 :includehidden: true
 :hidden:
 
-getting_started
 Gallery of examples <Applications/index>
-migration
 ```
 
 
@@ -136,32 +133,21 @@ migration
 
 Overview <body/models>
 bm_config/index
+migration
 ```
 
 
 ```{toctree}
-:caption: Tools
+:caption: Applications and Tools
 :includehidden: true
 :maxdepth: 0
 :hidden:
 :glob:
 
-tools/class-templates
-```
-
-
-
-```{toctree}
-:caption: Guides
-:includehidden: true
-:hidden:
-:maxdepth: 2
-:titlesonly:
-
-creating_model_from_scratch
-Scaling/intro
 anymocap/index
-
+grf_prediction/grf-prediction
+Scaling/intro
+tools/class-templates
 ```
 
 

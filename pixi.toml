@@ -1,63 +1,81 @@
-[project]
-name = "ammr"
-authors = ["Morten Enemark Lund <mel@anybodytech.com>"]
-channels = ["conda-forge", "anybody"]
+[workspace]
+name = "AMMR"
+authors = ["AnyBody Technology <sales@anybodytech.com>"]
+homepage = "http://anybodytech.com"
+repository = "https://githubcom/anybody/ammr"
+documentation = "https://anyscript.org/ammr"
+channels = ["conda-forge", "anybody", "anybody/label/rc"]
 platforms = ["linux-64", "win-64"]
-
-[dependencies]
-python="3.12.0,<3.13"
-jinja2 = ">=3.1.3,<3.2"
-
-
-[feature.anybody80.dependencies]
-python = "3.12.0,<3.13"
-anypytools="*"
-nomkl = "*"
-
-[feature.anybody80.target.win-64.dependencies]
-anybodycon = ">=8.0.2rc1,<8.1.0"
-
-
-[feature.anybody80.tasks]
-update-mocap-files = {cmd = "python recreate_mocap_intermediate_files.py", cwd = "Tests"}
-
-
-[feature.test.dependencies]
-pytest = ">=8.0.0,<8.1.0"
-pytest-split = "*"
-pytest-xdist = "*"
-azure-storage-blob = "12.19.0.*"
-
-[feature.test.tasks]
-testall = {cmd = "pytest -n auto --dist worksteal --runslow", cwd = "Tests"}
-
-
-[feature.docs.dependencies]
-python = "3.11.*"
-sphinx-book-theme = ">=1.1.0,<1.2"
-sphinx-thebe = ">=0.2.1,<0.3"
-sphinxcontrib-youtube = ">=1.4.1,<1.5"
-sphinx-tabs = ">=3.4.1,<3.5"
-sphinx-design = ">=0.5.0,<0.6"
-sphinx-togglebutton = ">=0.3.2,<0.4"
-sphinxext-opengraph = ">=0.9.1,<0.10"
-sphinxcontrib-bibtex = ">=2.5.0,<2.6"
-sphinx-copybutton = ">=0.5.2,<0.6"
-myst-parser = ">=2.0.0,<2.1"
-pygments_anyscript = ">=1.3.0,<1.4"
-jinja2 = ">=3.1.3,<3.2"
-python-frontmatter = ">=1.1.0,<1.2"
-pydantic = ">=2.5.3,<2.6"
-tqdm = ">=4.66.1,<4.67"
-
-[feature.docs.tasks]
-html = {cmd = "sphinx-build -M html . _build -W --keep-going", cwd = "Docs"}
-linkcheck = {cmd = "sphinx-build -M linkcheck . _build -W --keep-going -a -q ", cwd = "Docs"}
-clean = {cmd = "rm -rf _build", cwd = "Docs"}
-bmconfig = {cmd = "python render_templates.py", cwd = "Body/AAUHuman/BuildTools"}
 
 
 [environments]
-anybodycon = ["anybody80"]
-test = ["test", "anybody80"]
+default = []
+anybodycon = ["anybodycon"]
+test = ["test", "anybodycon"]
 docs = {features = ["docs"], no-default-feature = true}
+
+
+[dependencies]
+python = ">=3.13.0,<3.15"
+jinja2 = "==3.1.6"
+debugpy = "==1.8.18"
+
+[tasks]
+bmconfig = {cmd = "python render_templates.py", cwd = "Body/AAUHuman/BuildTools", description = "Create BM config files", default-environment = "default"}
+
+[feature.anybodycon.dependencies]
+python = ">=3.13.0,<3.14"
+anypytools="==1.20.6"
+nomkl = "==1.0"
+
+[feature.anybodycon.target.win-64.dependencies]
+anybodycon = ">=8.2.0,<8.3.0"
+
+[feature.anybodycon.tasks]
+update-mocap-files = {cmd = "python recreate_mocap_intermediate_files.py", cwd = "Tests", description = "Recreate MoCap application intermediate files"}
+
+
+[feature.test.dependencies]
+pytest = "==9.0.2"
+pytest-split = "==0.10.0"
+pytest-xdist = "==3.8.0"
+azure-storage-blob = "==12.28.0"
+pillow = "==12.1.0"
+
+
+[feature.test.tasks]
+testall = {cmd = "pytest -n auto --dist worksteal --runslow", cwd = "Tests", description = "Run all tests"}
+create-application-images = "python Docs/Applications/images/get_application_images.py"
+
+
+
+[feature.docs.dependencies]
+python = ">=3.14.0,<3.15"
+sphinx-book-theme = "==1.1.4"
+sphinx-thebe = "==0.3.1"
+sphinxcontrib-youtube = "==1.4.1"
+sphinx-tabs = "==3.4.1"
+sphinx-design = "==0.7.0"
+sphinx-togglebutton = "==0.3.2"
+sphinxext-opengraph = "==0.13.0"
+sphinxcontrib-bibtex = "==2.6.5"
+sphinx-copybutton = "==0.5.2"
+myst-parser = "==5.0.0"
+pygments_anyscript = "==1.5.0"
+jinja2 = "==3.1.6"
+python-frontmatter = "==1.1.0"
+pydantic = "==2.12.5"
+tqdm = "==4.67.1"
+pydata-sphinx-theme = "==0.15.4"
+debugpy = "==1.8.18"
+
+
+[feature.docs.tasks]
+docs = {cmd = "sphinx-build -M html . _build -W --keep-going", cwd = "Docs", description = "Build documentation"}
+docs-linkcheck = {cmd = "sphinx-build -M linkcheck . _build -W --keep-going -a -q ", cwd = "Docs"}
+docs-clean = {cmd = "rm -rf _build", cwd = "Docs"}
+
+[target.win-64.tasks]
+ammr-release-zip = {cmd = "Docs\\make.bat release", description = "Create release.zip via git archive (only tracked files)"}
+
+

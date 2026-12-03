@@ -1,22 +1,22 @@
 AnyFolder JointsAndDrivers = {
     AnyComponentDefinition obj = {
       NameCast = "OptimizedJointDrivers";
-    };  
+    };
 
- #ifdef MOCAP_OUTPUT_FILENAME_PREFIX 
+ #ifdef MOCAP_OUTPUT_FILENAME_PREFIX
     AnyStringVar BaseFileName ??=   TEMP_PATH + "/" + MOCAP_TEST_FILENAME_PREFIX + MOCAP_OUTPUT_FILENAME_PREFIX + Main.ModelSetup.TrialSpecificData.TrialFileName ;
  #else
     AnyStringVar BaseFileName ??=  "test";
- #endif    
-  
+ #endif
+
 AnyKinDriver JntDriverTrunkFull = {
-  
+
   #include "InterpolateJointAngleData.any"
   FileReader.FileName ??= .BaseFileName + "-rotvec-trunk-full.txt";
-  
+
   /// The default data if no joint angles files have been generated.
   FileReader.Data0 = repmat(
-    1, FileReader.Length0, 
+    1, FileReader.Length0,
     arrcat({Main.HumanModel.Mannequin.Posture.PelvisPosX,
             Main.HumanModel.Mannequin.Posture.PelvisPosY,
             Main.HumanModel.Mannequin.Posture.PelvisPosZ,
@@ -26,47 +26,53 @@ AnyKinDriver JntDriverTrunkFull = {
            },repmat(nDim-6,0.0)
     )
   );
-  AnyVector PelvisPosOffset ??= {0,0,0};
-  AnyKinMeasureLinComb Measure = {
-    AnyKinMeasureOrg Input = {
-      AnyKinMeasure& PelvisPosX = .....BodyModel.Interface.Trunk.PelvisPosX;
-      AnyKinMeasure& PelvisPosY = .....BodyModel.Interface.Trunk.PelvisPosY;
-      AnyKinMeasure& PelvisPosZ = .....BodyModel.Interface.Trunk.PelvisPosZ;
-      
-      AnyKinMeasure& PelvisRotVec = .....BodyModel.Interface.Trunk.PelvisRotVec;
-      
-      AnyKinMeasureOrg& SacrumPelvis = .....BodyModel.Interface.Trunk.Spine.SacrumPelvis;
-      AnyKinMeasureOrg& L5Sacrum =.....BodyModel.Interface.Trunk.Spine.L5Sacrum;
-      AnyKinMeasureOrg& L4L5 =.....BodyModel.Interface.Trunk.Spine.L4L5;
-      AnyKinMeasureOrg& L3L4 =.....BodyModel.Interface.Trunk.Spine.L3L4;
-      AnyKinMeasureOrg& L2L3 =.....BodyModel.Interface.Trunk.Spine.L2L3;
-      AnyKinMeasureOrg& L1L2 =.....BodyModel.Interface.Trunk.Spine.L1L2;
-      AnyKinMeasureOrg& T12L1 =.....BodyModel.Interface.Trunk.Spine.T12L1;
-      AnyKinMeasureOrg& T1C7 =.....BodyModel.Interface.Trunk.Spine.T1C7;
-      AnyKinMeasureOrg& C7C6 =.....BodyModel.Interface.Trunk.Spine.C7C6;
-      AnyKinMeasureOrg& C6C5 =.....BodyModel.Interface.Trunk.Spine.C6C5;
-      AnyKinMeasureOrg& C5C4 =.....BodyModel.Interface.Trunk.Spine.C5C4;
-      AnyKinMeasureOrg& C4C3 =.....BodyModel.Interface.Trunk.Spine.C4C3;
-      AnyKinMeasureOrg& C3C2 =.....BodyModel.Interface.Trunk.Spine.C3C2;
-      AnyKinMeasureOrg& C2C1 =.....BodyModel.Interface.Trunk.Spine.C2C1;
-      AnyKinMeasureOrg& C1C0 =.....BodyModel.Interface.Trunk.Spine.C1C0;
+  #ifdef ANYMOCAP_PELVIS_DRIVER_OFFSET
+    // Special feature for overriding the pelvis position.
+    // This is not enable by default
+    AnyVector PelvisPosOffset ??= {0,0,0};
+    AnyKinMeasureLinComb PelvisPos = {
+      AnyKinMeasureOrg Input = {
+        AnyKinMeasure& PelvisPosX = .....BodyModel.Interface.Trunk.PelvisPosX;
+        AnyKinMeasure& PelvisPosY = .....BodyModel.Interface.Trunk.PelvisPosY;
+        AnyKinMeasure& PelvisPosZ = .....BodyModel.Interface.Trunk.PelvisPosZ;
+      };
+      OutDim=3;
+      Coef = eye(3);
+      Const ??= .PelvisPosOffset;
     };
-     OutDim=Input.nDim;
-     Coef = eye(OutDim);
-     Const ??= arrcat(.PelvisPosOffset, zeros(1,OutDim-3)[0]);
-  };
+  #else
+  AnyKinMeasure& PelvisPosX = ...BodyModel.Interface.Trunk.PelvisPosX;
+  AnyKinMeasure& PelvisPosY = ...BodyModel.Interface.Trunk.PelvisPosY;
+  AnyKinMeasure& PelvisPosZ = ...BodyModel.Interface.Trunk.PelvisPosZ;
+  #endif
+  AnyKinMeasure& PelvisRotVec = ...BodyModel.Interface.Trunk.PelvisRotVec;
+  AnyKinMeasureOrg& SacrumPelvis = ...BodyModel.Interface.Trunk.Spine.SacrumPelvis;
+  AnyKinMeasureOrg& L5Sacrum =...BodyModel.Interface.Trunk.Spine.L5Sacrum;
+  AnyKinMeasureOrg& L4L5 =...BodyModel.Interface.Trunk.Spine.L4L5;
+  AnyKinMeasureOrg& L3L4 =...BodyModel.Interface.Trunk.Spine.L3L4;
+  AnyKinMeasureOrg& L2L3 =...BodyModel.Interface.Trunk.Spine.L2L3;
+  AnyKinMeasureOrg& L1L2 =...BodyModel.Interface.Trunk.Spine.L1L2;
+  AnyKinMeasureOrg& T12L1 =...BodyModel.Interface.Trunk.Spine.T12L1;
+  AnyKinMeasureOrg& T1C7 =...BodyModel.Interface.Trunk.Spine.T1C7;
+  AnyKinMeasureOrg& C7C6 =...BodyModel.Interface.Trunk.Spine.C7C6;
+  AnyKinMeasureOrg& C6C5 =...BodyModel.Interface.Trunk.Spine.C6C5;
+  AnyKinMeasureOrg& C5C4 =...BodyModel.Interface.Trunk.Spine.C5C4;
+  AnyKinMeasureOrg& C4C3 =...BodyModel.Interface.Trunk.Spine.C4C3;
+  AnyKinMeasureOrg& C3C2 =...BodyModel.Interface.Trunk.Spine.C3C2;
+  AnyKinMeasureOrg& C2C1 =...BodyModel.Interface.Trunk.Spine.C2C1;
+  AnyKinMeasureOrg& C1C0 =...BodyModel.Interface.Trunk.Spine.C1C0;
   Reaction.Type = repmat(nDim, Off);
 };
 
-  
-  
+
+
   #if BM_LEG_LEFT & BM_LEG_MODEL_IS_TLEM
   AnyKinDriver JntDriverLeftLegTD = {
-    
+
     #include "InterpolateJointAngleData.any"
     FileReader.FileName = TEMP_PATH + "/" + MOCAP_TEST_FILENAME_PREFIX +MOCAP_OUTPUT_FILENAME_PREFIX + Main.ModelSetup.TrialSpecificData.TrialFileName + "-euler-left_leg_tlem.txt";
     FileReader.Data0 = zeros(nDim, FileReader.Length0 );
-    
+
     AnyKinMeasure& HipFlexion = ...BodyModel.Interface.Left.HipFlexion;
     AnyKinMeasure& HipAbduction = ...BodyModel.Interface.Left.HipAbduction;
     AnyKinMeasure& HipExternalRotation = ...BodyModel.Interface.Left.HipExternalRotation;
@@ -76,8 +82,8 @@ AnyKinDriver JntDriverTrunkFull = {
     Reaction.Type = repmat(nDim, Off);
   };
   #endif
-  
-  
+
+
   #if BM_LEG_RIGHT & BM_LEG_MODEL_IS_TLEM
   AnyKinDriver JntDriverRightLegTD = {
     #include "InterpolateJointAngleData.any"
@@ -94,8 +100,8 @@ AnyKinDriver JntDriverTrunkFull = {
   };
   #endif
 
-  
-  
+
+
   #if BM_LEG_LEFT & BM_LEG_MODEL == _LEG_MODEL_LEG_
   AnyKinDriver JntDriverLeftLeg = {
     #include "InterpolateJointAngleData.any"
@@ -111,8 +117,8 @@ AnyKinDriver JntDriverTrunkFull = {
     Reaction.Type = repmat(nDim, Off);
   };
   #endif
-  
-  
+
+
   #if BM_LEG_RIGHT & BM_LEG_MODEL == _LEG_MODEL_LEG_
   AnyKinDriver JntDriverRightLeg = {
     #include "InterpolateJointAngleData.any"
@@ -128,13 +134,13 @@ AnyKinDriver JntDriverTrunkFull = {
     Reaction.Type = repmat(nDim, Off);
   };
   #endif
-    
-  #if BM_ARM_LEFT == ON 
+
+  #if BM_ARM_LEFT == ON
   AnyKinDriver JntDriverLeftArm = {
     #include "InterpolateJointAngleData.any"
     FileReader.FileName ??= .BaseFileName + "-rotvec-left_arm_shoulder.txt";
     FileReader.Data0 = zeros(nDim, FileReader.Length0 );
-       
+
     AnyKinMeasure& ThoraxClavicula=...BodyModel.Interface.Left.RotVectorMeasures.ThoraxClavicula;
     AnyKinMeasure& ClaviculaScapula=...BodyModel.Interface.Left.RotVectorMeasures.ClaviculaScapula;
     AnyKinMeasure& ScapulaHumerus=...BodyModel.Interface.Left.RotVectorMeasures.ScapulaHumerus;
@@ -142,10 +148,10 @@ AnyKinDriver JntDriverTrunkFull = {
     AnyKinMeasure& UlnaRadius=...BodyModel.Interface.Left.ElbowPronation;
     AnyKinMeasure& RadiusWrist=...BodyModel.Interface.Left.WristFlexion;
     AnyKinMeasure& WristHand=...BodyModel.Interface.Left.WristAbduction;
-    
+
     Reaction.Type = repmat(nDim, Off);
   };
-  
+
   #if BM_ARM_DETAILED_HAND
   AnyKinDriver JntDriverLeftDetailedHand = {
     #include "InterpolateJointAngleData.any"
@@ -168,20 +174,20 @@ AnyKinDriver JntDriverTrunkFull = {
     AnyKinMeasure& DIP4 = ...BodyModel.Left.ShoulderArm.Seg.Hand.Finger4.Jnt.DIP;
     AnyKinMeasure& MCP5 = ...BodyModel.Left.ShoulderArm.Seg.Hand.Finger5.Jnt.MCP;
     AnyKinMeasure& PIP5 = ...BodyModel.Left.ShoulderArm.Seg.Hand.Finger5.Jnt.PIP;
-    AnyKinMeasure& DIP5 = ...BodyModel.Left.ShoulderArm.Seg.Hand.Finger5.Jnt.DIP;    
+    AnyKinMeasure& DIP5 = ...BodyModel.Left.ShoulderArm.Seg.Hand.Finger5.Jnt.DIP;
     Reaction.Type = repmat(nDim, Off);
   };
-  #endif  
-  
-  
   #endif
-    
+
+
+  #endif
+
   #if BM_ARM_RIGHT == ON
   AnyKinDriver JntDriverRightArm = {
     #include "InterpolateJointAngleData.any"
     FileReader.FileName ??= .BaseFileName + "-rotvec-right_arm_shoulder.txt";
     FileReader.Data0 = zeros(nDim, FileReader.Length0 );
-    
+
     AnyKinMeasure& ThoraxClavicula=...BodyModel.Interface.Right.RotVectorMeasures.ThoraxClavicula;
     AnyKinMeasure& ClaviculaScapula=...BodyModel.Interface.Right.RotVectorMeasures.ClaviculaScapula;
     AnyKinMeasure& ScapulaHumerus=...BodyModel.Interface.Right.RotVectorMeasures.ScapulaHumerus;
@@ -192,7 +198,7 @@ AnyKinDriver JntDriverTrunkFull = {
 
     Reaction.Type = repmat(nDim, Off);
   };
-  
+
   #if BM_ARM_DETAILED_HAND
   AnyKinDriver JntDriverRightDetailedHand = {
     #include "InterpolateJointAngleData.any"
@@ -215,16 +221,19 @@ AnyKinDriver JntDriverTrunkFull = {
     AnyKinMeasure& DIP4 = ...BodyModel.Right.ShoulderArm.Seg.Hand.Finger4.Jnt.DIP;
     AnyKinMeasure& MCP5 = ...BodyModel.Right.ShoulderArm.Seg.Hand.Finger5.Jnt.MCP;
     AnyKinMeasure& PIP5 = ...BodyModel.Right.ShoulderArm.Seg.Hand.Finger5.Jnt.PIP;
-    AnyKinMeasure& DIP5 = ...BodyModel.Right.ShoulderArm.Seg.Hand.Finger5.Jnt.DIP;    
+    AnyKinMeasure& DIP5 = ...BodyModel.Right.ShoulderArm.Seg.Hand.Finger5.Jnt.DIP;
     Reaction.Type = repmat(nDim, Off);
   };
   #endif
-  
-  
-  #endif
-  
 
-  
+
+  #endif
+
+  // Collect all the driver values and names in single variables which can
+  // more easily be saved or exported.
+  CollectDriverValues AllDoFs(HEADER_PREFIX="DOF:") = { };
+
+
 };
 
 

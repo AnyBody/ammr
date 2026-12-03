@@ -21,11 +21,11 @@ glenohumeral joint angles, also known as a "Shoulder rhythms".
 The AnyBody shoulder model's rhythm can be switched on
 and off, the full details of which can be seen in this report
 [Shoulder Rhythm
-Report](https://paperpile.com/shared/TUqWjt).
+Report](https://paperpile.com/shared/sQXLyvQsQRfauvB5T9lxyqg).
 
 ```{raw} html
 <video width="45%" style="display:block; margin: 0 auto;" controls autoplay loop>
-    <source src="../_static/ShouderArm_rotalting_model.mp4" type="video/mp4">
+    <source src="../_static/ShoulderArm_rotating_model.mp4" type="video/mp4">
 Your browser does not support the video tag.
 </video>
 <!--<img src="../_static/ShoulderCloseupBack.jpg" alt="Smiley face" width="45%">-->
@@ -146,7 +146,7 @@ Wrist joint                                               Two successive revolut
 
 More details on the ShoulderArm model can be found online:
 
-- Webcast: [Validation of the AnyBody version of the Dutch Shoulder Model by the in-vivo measurement of GH contact forces by Bergmann et al.](https://www.anybodytech.com/download/validation-of-the-anybody-version-of-the-dutch-shoulder-model-by-the-in-vivo-measurement-of-gh-contact-forces-by-bergmann-et-al/)
+- Webcast: [Validation of the AnyBody version of the Dutch Shoulder Model by the in-vivo measurement of GH contact forces by Bergmann et al.](https://www.anybodytech.com/webcasts/validation-of-the-anybody-version-of-the-dutch-shoulder-model-by-the-in-vivo-measurement-of-gh-contact-forces-by-bergmann-et-al/)
 
 ## Anatomy References
 

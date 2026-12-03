@@ -1,11 +1,12 @@
 # -- Project information -----------------------------------------------------
+import multiprocessing
+multiprocessing.set_start_method("fork", force=True)
 import os
-import sys
-from urllib.request import urlopen
-from pathlib import Path
 import re
-from datetime import datetime
 import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath("exts"))
 sys.path.insert(0, os.path.abspath("tools"))
@@ -62,11 +63,11 @@ extensions = [
     "sphinx.ext.githubpages",
     "myst_parser",
     "ammr_directives",
-    "inline_highlight",
     "sphinxext.opengraph",
     "sphinx_design",
     "sphinx_togglebutton",
     "sphinx_copybutton",
+    "anylink",
 
     # "sphinxcontrib.youtube",
     # "sphinx_copybutton",
@@ -109,14 +110,18 @@ exclude_patterns = [
     "exts",
     "auto_examples",
     ".pixi",
+    "anybody-assistant"
 ]
+
+
+
 
 # The name of the Pygments (syntax highlighting) style to use.
 highlight_language = "AnyScriptDoc"
 pygments_style = "AnyScript"
 
-ams_version = os.environ.get("AMS_VERSION", "8.0.0")
-if not re.match("^\d\.\d\.\d", ams_version):
+ams_version = os.environ.get("AMS_VERSION", "8.1.0")
+if not re.match(r"^\d\.\d\.\d", ams_version):
     raise ValueError("Wrong format for AMS version, environment variable")
 ams_version_short = ams_version.rpartition(".")[0]
 ams_version_x = ams_version_short + ".x"
@@ -133,7 +138,7 @@ if ammr_version is None:
             raise Exception("Could not parse AMMR version")
 
 
-if not re.match("^\d\.\d\.\d", ammr_version):
+if not re.match(r"^\d\.\d\.\d", ammr_version):
     raise ValueError("Wrong format for AMMR version, environment variable")
 
 ammr_version_short = ammr_version.rpartition(".")[0]
@@ -188,6 +193,18 @@ if tags.has("draft") and not release.endswith("beta"):
     release = release + "-beta"
 
 
+# -- Options for AnyLink extensions -----------------------------------
+
+anylink_ams_version = ams_version_short
+anylink_open_text = "Open in AnyBody"
+anylink_open_tooltip = f"Opens model in AnyBody {ams_version_short} (Must be installed) "
+anylink_repo_relative_paths = {'ammr': ("../", "../")} # indicate the relative path of the AMMR when installed and when build. 
+
+
+# This will cause the extensin to add an argument to anylink:// urls ("repo_path=") with the path
+# to the local repository when serving html locally. (defaults to True)
+anylink_link_local_repo = True
+
 
 
 
@@ -225,7 +242,7 @@ html_last_updated_fmt = ""
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static", "body/_static"]
-html_css_files = ["_static/custom.css"]
+html_css_files = ["custom.css"]
 
 
 html_logo = "_static/AMMR.svg"
@@ -245,8 +262,8 @@ html_theme_options = {
     "home_page_in_toc": False,
     "show_toc_level": 1,
 
-    "pygment_light_style": "AnyScript",
-    "pygment_dark_style": "stata-dark",
+    "pygments_light_style": "AnyScript",
+    "pygments_dark_style": "stata-dark",
 
 
     # "use_sidenotes": True,
@@ -324,8 +341,8 @@ ogp_use_first_image = True  # if not found defaults to 'ogp_image'
 
 
 # Generate gallery files
-import jinja2
 import frontmatter
+import jinja2
 
 gallery = {}
 galleryfolders = [x for x in Path("Applications").iterdir() if x.is_dir()]
@@ -337,8 +354,7 @@ for folder in galleryfolders:
             gallery[folder].append(
                 {
                     "doc": file.with_suffix("").as_posix(),
-                    "title": post["gallery_title"],
-                    "image": post["gallery_image"],
+                    **post
                 }
             )
 
@@ -359,10 +375,17 @@ for folder, section in gallery.items():
 # to generate the class template documentation
 
 import generate_class_template_docs
+
 generate_class_template_docs.run_all()
 
 
-user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+# Keep a simple bot-identifying user agent for linkcheck.
+# Browser-like strings are currently challenged by host anti-bot rules.
+user_agent = "Sphinx/9.1.0"
+# Zenodo and some other sites can be slow to respond, so increase the timeout for linkcheck.
+linkcheck_timeout = 30
+linkcheck_retries = 2
+
 
 linkcheck_ignore = [
     r".*linkcheck_ignore",
@@ -373,9 +396,9 @@ linkcheck_ignore = [
     "https://doi.org/10.1080/10255842.2020.1851367",  # tandfonline.com prevents the linkcheck
     "https://dx.doi.org/10.1002/jor.20255",  # wiley.com prevents the linkcheck
     "https://doi.org/10.1016/j.clinbiomech.2006.10.003",  # clinbiomech.com prevents the linkcheck
-    "https://doi.org/10.1002/jor.25267", # wiley.com prevents the linkcheck
-    "https://doi.org/10.5281/zenodo.10527958",  # AMMR 3 not released yet
-    "https://www.anybodytech.com/download/anybodysetup-8-0-0-.*_x64/",  # AMMR 8 not released yet
+    "https://doi.org/10.1002/jor.25267",  # wiley.com prevents the linkcheck
+    "https://web.archive.org*",  # web.archive.org is currently down due to hacking atacks
+    "https://doi.org/10.5281/zenodo.17043944", # version not released yet
 ]
 
 linkcheck_allowed_redirects = {

@@ -3,23 +3,261 @@
 % A rendered version of the CHANGELOG is avaible here:
 %    https://anyscript.org/ammr/beta/changelog.html
 
-(ammr-3.0.2-changelog)=
-## AMMR 3.0.2 (2024-**-**)
+(ammr-3-2-1-changelog)=
+## AMMR 3.2.1 (2026-05-21)
+[![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.20321946.svg)](https://doi.org/10.5281/zenodo.20321946)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.2.1-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+
+### 🩹 Fixed
+
+* Fixed use of deprecated members of AnyInputC3D in the AnyMoCap framework.
+
+### 🔧 Changed
+
+* AnyMoCap/CreateMarkerDriver class-template is extended for working 
+  with virtual markers associated with moving reference frames given 
+  by ROTATION data in C3D files.
+
+
+
+(ammr-3-2-0-changelog)=
+
+## AMMR 3.2.0 (2026-05-08)
+<!-- [![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.20082156.svg)](https://doi.org/10.5281/zenodo.20082156) -->
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.2.0-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+
+:::{note} This version of AMMR was not properly released on Zenodo due to issues in the release process. 
+Version 3.2.1 was released as replacement shortly after, containing fixes and improvements of these and other issues (see above).
+:::
+
+
+### 🩹 Fixed
+
+* Fixed the SLA link and updated the copyright year in the repository license text.
+
+### 🔧 Changed
+
+* This AMMR provides necessary updates to optimally use AnyBody 8.2.
+  These updates target the AnyMoCap models and tools. 
+  Updates are related to improvements of the 'AnyInputC3D' class used for MoCap data import.
+  AnyBody 8.2 cause several deprecation warnings with AMMR 3.1.x MoCap models,
+  and it will run in a special compatibility mode. 
+  AMMR 3.2 eliminates these warnings and the less efficient compatibility mode.  
+* Updated documentation link checking to use a dedicated user agent and longer timeout for slow pages.
+* Updated CI workflow action dependencies across the test and documentation pipelines.
+
+### ➕ Added
+
+* Added a pixi command and workflow step for generating an AMMR zip package.
+
+
+(ammr-3.1.5-changelog)=
+## AMMR 3.1.5 (2026-03-31)
+[![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.18388854.svg)](https://doi.org/10.5281/zenodo.18388854)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.1.5-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+
 
 ### 🩹 Fixed:
-* Fixed default limits in [Range of Motion limits](#Utilities.Kinematic-limits.RangeOfMotionLimits_template.any) class template. The default limits for PelvisThoraxExtension, PelvisThoraxLateralBending,
-  Right/LeftWristFlexion had the upper and lower limits flipped. This is now fixed and a check is added in the class template to catch this kind of error.
-* Fixed a penetration warning for the pectoralis muscles when the thoracic segments is scaled very non-uniformly.
-  The fix involves a small (5 deg) adjustments to the orientation of the pectoralis wrapping surface. 
+* The BVH marker protocol have been improved to better handling scaling of
+  people which are very different from a standard size. Now the pelvis height
+  follows the scaling of the rest of the trunk, and neck-length head-height are
+  linked. 
+* Asymmetric ground reaction force in the {ref}`Squat model <example_squat>` have 
+  been fixed.
+
+
+### 🔧 Changed:
+* The implementation of the wrapping muscles which also have via points have
+  been optimized. This speeds up most models with many wrapping muscles 10-20%
+  since the alogithm only doesn't have to consider all muscle segments when
+  solving the wrapping problems.
+
+
+(ammr-3.1.4-changelog)=
+## AMMR 3.1.4 (2025-09-03)
+[![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.17043944.svg)](https://doi.org/10.5281/zenodo.17043944)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.1.4-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+
+
+### 🩹 Fixed:
+* Refactored references in the hand model so BVH MoCap models can share the same
+  marker protocol regardless of whether the detailed or simple hand is enabled.
+* Updated the subscapularis insertion to the lesser tuberosity, improving its
+  moment arms during humerus internal rotation. Special thanks to researcher
+  Margaux Peixoto (Laboratoire d'Innovation ETS, Montreal) for contributing this
+  enhancement to the shoulder model.
+* Fixed contact thresholds in the {ref}`Leg Press Machine example
+  <example_legpressmachinemodel>` to ensure contact with all nodes.
+* The {ref}`joint strength evaluation
+  <sphx_glr_auto_examples_Validation_plot_EvaluateJointStrength.py>` models now
+  use the "MinMaxAux" muscle recruitment solver, improving robustness without
+  changing results.
+
+### ➕ Added:
+* Refactored the implementation of the pelvis rotation vector measure in the
+  interface folder to allow overriding the global reference frame.
+
+(ammr-3.1.3-changelog)=
+## AMMR 3.1.3 (2025-06-16)
+[![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.15672003.svg)](https://doi.org/10.5281/zenodo.15672003)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.1.3-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+
+### 🩹 Fixed:
+
+*   Fixed a regression in the `VideoLookAtCamera` VideoTool that prevented
+    animated GIFs from being created when the video source was not an `.mp4`
+    file. It now supports any video format compatible with the ffmpeg library.
+*   Correct spelling of 'EvaluateJointStrength' in multiple files
+
+### 🔧 Changed:
+
+*   The intermediate joint angle files used in MoCap models now have headers
+    which reflect the original output measure instead of the variable name in
+    the output class. This is useful if the files are used for anything other
+    than transferring the joint angles from marker tracking to inverse dynamics.
+
+### ➕ Added:
+
+*   Two new outputs have been added to the `JointAngleOutputs` folder in the
+    MarkerTracking study in MoCap models:
+
+    *   `JointAngleOutputs.AllDoFs.Values`
+    *   `JointAngleOutputs.AllDoFs.Names`
+
+    These variables contain the values and names of all joint angle variables
+    saved during marker tracking. They provide an alternative way to access the
+    same intermediate joint angle values that AnyBody writes to files when
+    running marker tracking.
+
+
+(ammr-3.1.2-changelog)=
+## AMMR 3.1.2 (2025-06-02)
+[![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.15534589.svg)](https://doi.org/10.5281/zenodo.15534589)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.1.2-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+
+This release of AMMR contains an important fix to the robustness of the MoCap models. 
+If you experienced problems with kinematic errors when running inverse dynamics then
+please update to this version.
+
+### 🩹 Fixed:
+
+* Improved how kinematics calculated in marker tracking is applied 
+  to inverse dynamics MoCap models. The previous
+  method for applying joint angles from marker tracking could sometimes
+  struggle with complex rotations (gimbal lock situations). The updated
+  implementation enhances the stability of the kinematic solver, particularly
+  for numerically large pelvis rotations, leading to more reliable motion analysis.
+  
+  TL;DR: The implementation was previously using `AnyKinMeasureLinComb` to
+  enable adding a pelvis offset. This had the side effect that the kinematic
+  engine had to assume small angles, and thus, had difficulties handling 
+  large rotational quantities (e.g. +/- pi, 2pi) for pelvis rotations.  
+  The new implementation only includes the 3 pelvis positions in the
+  `AnyKinMeasureLinComb` instead of all trunk angles. This makes the kinematic
+  solution more robust for large rotational quantities, which typically may arise
+  for pelvic's global orientation.
+
+
+(ammr-3.1.0-changelog)=
+## AMMR 3.1.0 (2025-03-31)
+[![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.15094590.svg)](https://doi.org/10.5281/zenodo.15094590)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.1.0-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+
+
+
+### 🔧 Changed:
+
+*   Modified the Human-Ground residual implementation in MoCap models to use
+    rotational measures configured for angular velocities. This change enhances
+    the robustness of the residuals and makes the residual output easier to
+    interpret geometrically, without affecting the results.
+*   Updated the insertion and origin points of the Gluteus Medius to ensure
+    correct moment arms for external rotation in specific postures. The posterior
+    Gluteus Medius now twists inside the anterior part and attaches more
+    anteriorly on the femoral trochanter.
+*   The wrapping surface for muscles at the wrist has been changed from a cylinder
+    to an ellipsoid. This lowers the risk of muscle via points penetrating the
+    wrapping surface in postures involving both flexion/extension and
+    abduction/adduction at the wrist.
+*   Excluded force plates from the parameter identification study, as they were
+    unnecessary. This change may slightly speed up the parameter identification
+    process.
+*   The coordinate system used when scaling the shank segment has been aligned
+    with same reference frame used when scaling the thigh segment, instead of
+    using the anatomical frame of the shank. Now both segments use the direction
+    given by the femoral epicondyles as the lateral direction. This change
+    ensures consistent scaling across the knee joint. 
+
+### ➕ Added:
+
+*   Introduced a new class template,
+    [`CreateCoMRefNode`](#Utilities.center-of-mass.createcomrefnode.createcomrefnode),
+    for generating a reference node at the center of mass of a segment, aligned
+    with its principal axes of inertia.
+*   Added the `TRI(N)` macro to create a lower triangular (NxN) matrix.
+*   Added the `TOTAL_POLYLINE_LENGTH(P)` macro to compute the total length of a
+    polyline defined by a set of points.
+
+### 🩹 Fixed:
+
+*   Corrected the PelvisGround rotation drivers in the {ref}`Free Posture Static
+    example<example_freeposture>`. The X and Z rotation drivers were previously
+    mixed up and are now properly assigned.
+*   Resolved an issue that prevented disabling the drawing of marker arrows in
+    `CreateMarkerDriverClass` within MoCap models. The search string in
+    `Main.ModelSetup.Views.All_MarkerArrows.Objects` has been updated to correctly
+    identify the arrow drawing objects.
+*   Fixed a spelling typo in the disc stiffness BM control statements. The
+    `BM_TRUNK_*_DISC_STIFNESS` parameters have been renamed to `BM_TRUNK_*_DISC_STIFFNESS`.
+    The misspelled parameter names have been deprecated.
+*   The data points for the femoral epicondyles with respect to the shank in the
+    neutral posture have been corrected. These values were not updated when the
+    knee axis in shank was redefined in TLEM 2.2 and AMMR 3. This change has no
+    influence on the default AnyBody Models, but it fixes an issue if the model
+    was configured to use the {bm_constant}`special 'bony landmark' defined <_JOINT_TYPE_BONY_LANDMARK_>`
+    joint axis configuration.
+
+### Removed:
+
+*   Removed the python hooks to check for modified AMMR folder. This feature was
+    not used and has been removed to simplify the AMMR codebase.
+
+(ammr-3.0.4-changelog)=
+## AMMR 3.0.4 (2024-07-02)
+[![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.12592455.svg)](https://doi.org/10.5281/zenodo.12592455)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.0.4-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+
+### 🩹 Fixed:
+* Fixed an issue in the {ref}`Bike Model example <example_bikemodel>` that
+  included thoracic support in the full body model also.
+* Fixed an issue with the visualization of the marker coordinate system arrows. They now
+  correctly update while running running parameter identification in the MoCap models.
+
+(ammr-3.0.3-changelog)=
+## AMMR 3.0.3 (2024-06-10)
+[![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.11191711.svg)](https://doi.org/10.5281/zenodo.11191711)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.0.3-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+
+### 🩹 Fixed:
+* Fixed a penetration warning for the pectoralis muscles when the thoracic
+  segments are scaled very non-uniformly. The fix involves a small (5 deg)
+  adjustment to the orientation of the pectoralis wrapping surface.
+* Fixed default limits in [Range of Motion limits](#Utilities.Kinematic-limits.RangeOfMotionLimits_template.any)
+  class template. The default limits for PelvisThoraxExtension, PelvisThoraxLateralBending,
+  Right/LeftWristFlexion had the upper and lower limits flipped. This is now fixed and a 
+  check is added in the class template to catch this kind of error.
 * Fixed an issue where blinking Windows would appear when loading models stored
   in git repositories. This issue was caused by a python subprocess that queried
   the git repository for branch information.
 * Updated the foot marker position in the Xsens protocol to accommodate the
   changes made to the foot anatomical frame in the TLEM 2.2 leg model. The
-  R/LTOE and R/LTOE2 markers have been moved upwards by 1.5 cm. 
+  R/LTOE and R/LTOE2 markers have been moved upwards by 1.5 cm.
 
 (ammr-3.0.1-changelog)=
 ## AMMR 3.0.1 (2024-02-13)
+[![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.10803883.svg)](https://doi.org/10.5281/zenodo.10803883)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.0.1-yellowgreen)](https://www.anybodytech.com/download/anybodysetup-8-0-1-11638_x64/)
+
 
 This minor release of AMMR contains no updates to the models compared to the major AMMR 3.0.0 released the previous month. It only has a few minor changes to the documentation and new tolerances in the FDK models. 
 
@@ -33,7 +271,7 @@ This minor release of AMMR contains no updates to the models compared to the maj
 (ammr-3.0-changelog)=
 ## AMMR 3.0 (2024-02-13)
 [![Zenodo link](https://zenodo.org/badge/DOI/10.5281/zenodo.10527958.svg)](https://doi.org/10.5281/zenodo.10527958)
-[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.0.0-yellowgreen)](https://www.anybodytech.com/resources/customer-downloads/)
+[![AnyBody link](https://img.shields.io/badge/Included_with_AnyBody-8.0.0-yellowgreen)](https://www.anybodytech.com/download/anybodysetup-8-0-0-11540_x64/)
 
 
 ### ✨ Highlights 
@@ -501,7 +739,7 @@ The `HumeroUlnarJoint` is the elbow flexion extension, and together
   <sphx_glr_auto_examples_Orthopedics_and_rehab_plot_KneeForcesExample.py>`>
 - A new box lifting motion capture model has been added. The model is based on
   data from an inertial measurement unit based suit
-  ([Xsens](https://www.movella.com/products/wearables/xsens-mtw-awinda)), and
+  ([Xsens](https://www.xsens.com/wearables/xsens-mtw-awinda)), and
   illustrates how to connect MoCap models with objects in the environment.
   <{ref}`See more <sphx_glr_auto_examples_mocap_plot_bvh_boxlift.py>`>
 
@@ -1190,7 +1428,7 @@ requested body height.
   previous rake-segment/via-point approach. The new wrapping deltoid was
   developed by Marta Strzelczak from Ecole de technologie superieure, Montreal,
   CA. The new implementation is used by default but the old implementation can
-  be enabled with the {ammr:bm_statement}`BM_ARM_DELTOID_WRAPPING` switch.
+  be enabled with the {bm_statement}`BM_ARM_DELTOID_WRAPPING` switch.
   Please see the {ref}`Shoulder-Arm Documentation <DeltoidWrapping>` for more
   information.
 
@@ -1712,7 +1950,7 @@ the driver values are updated.
 - The model is versioned TLEM 2.1, to indicate the number of changes and
   correction which has been added in the process. The changes and updates to the
   TLEM2 dataset was done in the [Life Long
-  Joints](https://web.archive.org/web/20230323035759/https://lifelongjoints.eu/)
+  Joints](https://web.archive.org/web/20230108081423/https://lifelongjoints.eu/)
   EU research project (paper submitted for publication).
 
 - The most important changes to the TLEM 2 dataset include the following:
@@ -1966,7 +2204,7 @@ the driver values are updated.
 - Fixed an issue preventing
   {ref}`sphx_glr_auto_examples_ADLs_and_ergonomics_plot_StandingModel.py` from
   working with one leg.
-- Fixed a problem with the drawings of the bones in the Arm model which were not
+- Fixed a problem with the visualization of the bones in the Arm model which were not
   always symmetrical.
 - Fixed symmetry issues in scaling laws for scapula and clavicula, and humerus.
 - Fixed a bug where a the Pectoralis wrapping cylinder was not a included in the
@@ -1984,4 +2222,4 @@ the driver values are updated.
 - All older BodyModels which were deprecated in AMMR1.3
 
 
-[wu et al. 2005]: https://isbweb.org/images/documents/standards/Wu%20et%20al%20J%20Biomech%2038%20(2005)%20981%E2%80%93992.pdf 
+[wu et al. 2005]: https://isbweb.org/images/documents/standards/Wu%20et%20al%20J%20Biomech%2038%20(2005)%20981%E2%80%93992.pdf
