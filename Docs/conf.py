@@ -1,6 +1,9 @@
 # -- Project information -----------------------------------------------------
 import multiprocessing
-multiprocessing.set_start_method("fork", force=True)
+# Python 3.14 no longer defaults to "fork" on POSIX, which Sphinx's parallel build relies on.
+# Windows has no "fork" (and Sphinx builds serially there), so only force it where it exists.
+if "fork" in multiprocessing.get_all_start_methods():
+    multiprocessing.set_start_method("fork", force=True)
 import os
 import re
 import subprocess
